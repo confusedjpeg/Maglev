@@ -1,0 +1,1365 @@
+<!doctype html>
+<html lang="en" data-theme="oled" data-font="clean">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Maglev #259 — OpenSubtitles UI Variants</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Silkscreen:wght@400;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #05070A;
+      --surface: #0D1117;
+      --surfaceRaised: #161B22;
+      --border: #1F2937;
+      --borderStrong: #6B7280;
+      --text: #F3F4F6;
+      --textMuted: #9CA3AF;
+      --textFaint: #7D8590;
+      --accent: #CCFF00;
+      --onAccent: #05070A;
+      --accentText: #CCFF00;
+      --selBg: rgba(204, 255, 0, 0.08);
+      --dangerBg: rgba(255, 77, 121, 0.10);
+      --warnBg: rgba(255, 176, 32, 0.10);
+      --infoBg: rgba(0, 229, 255, 0.08);
+      --download: #00E5FF;
+      --success: #3DDC84;
+      --warning: #FFB020;
+      --danger: #FF4D79;
+      --onDanger: #05070A;
+      --overlay: rgba(0, 0, 0, 0.85);
+      --studio-bg: #070A0F;
+      --studio-panel: #0D1219;
+      --studio-border: #1C2533;
+      --font-heading: 'Inter', system-ui, sans-serif;
+      --font-heading-weight: 700;
+      --font-mono: 'Inter', system-ui, sans-serif;
+      --font-mono-weight: 500;
+      --font-body: 'Inter', system-ui, sans-serif;
+      --font-body-strong-weight: 600;
+    }
+
+    html[data-theme="dim"] {
+      --bg: #10151C;
+      --surface: #18202B;
+      --surfaceRaised: #212B3A;
+      --border: #2D394B;
+      --borderStrong: #6E7E94;
+      --text: #F3F4F6;
+      --textMuted: #A6B2C2;
+      --textFaint: #7E8B9E;
+      --accent: #CCFF00;
+      --onAccent: #05070A;
+      --accentText: #CCFF00;
+      --selBg: rgba(204, 255, 0, 0.09);
+      --studio-bg: #0B1016;
+      --studio-panel: #131B25;
+      --studio-border: #253142;
+    }
+
+    html[data-theme="light"] {
+      --bg: #F6F8FA;
+      --surface: #FFFFFF;
+      --surfaceRaised: #EEF2F6;
+      --border: #D8DEE4;
+      --borderStrong: #6E7781;
+      --text: #111827;
+      --textMuted: #4B5563;
+      --textFaint: #6B7280;
+      --accent: #4D7C0F;
+      --onAccent: #FFFFFF;
+      --accentText: #3F6212;
+      --selBg: rgba(77, 124, 15, 0.08);
+      --dangerBg: rgba(190, 18, 60, 0.08);
+      --warnBg: rgba(180, 83, 9, 0.08);
+      --infoBg: rgba(2, 132, 199, 0.08);
+      --download: #0369A1;
+      --success: #15803D;
+      --warning: #B45309;
+      --danger: #BE123C;
+      --onDanger: #FFFFFF;
+      --overlay: rgba(17, 24, 39, 0.65);
+      --studio-bg: #ECEFF4;
+      --studio-panel: #FFFFFF;
+      --studio-border: #D8DEE4;
+    }
+
+    html[data-font="retro"] {
+      --font-heading: 'Silkscreen', monospace;
+      --font-heading-weight: 400;
+      --font-mono: 'Space Mono', monospace;
+      --font-mono-weight: 400;
+    }
+
+    html[data-font="mono"] {
+      --font-heading: 'Space Mono', monospace;
+      --font-heading-weight: 700;
+      --font-mono: 'Space Mono', monospace;
+      --font-mono-weight: 400;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      background: var(--studio-bg);
+      color: var(--text);
+      font-family: var(--font-body);
+      -webkit-font-smoothing: antialiased;
+      padding-bottom: 48px;
+      background-image:
+        radial-gradient(circle at 12% 0%, rgba(204, 255, 0, 0.045), transparent 34%),
+        radial-gradient(circle at 88% 8%, rgba(0, 229, 255, 0.035), transparent 30%);
+    }
+
+    /* Studio control header */
+    .studio-bar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: var(--studio-panel);
+      border-bottom: 1px solid var(--studio-border);
+      padding: 14px 24px;
+    }
+
+    .studio-inner {
+      max-width: 1440px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .studio-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand-lockup {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand-word {
+      font-family: 'Silkscreen', monospace;
+      font-size: 18px;
+      color: var(--accentText);
+      letter-spacing: 0.06em;
+    }
+
+    .brand-sub {
+      font-size: 13px;
+      color: var(--textMuted);
+      font-weight: 500;
+    }
+
+    .controls-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 18px;
+      align-items: center;
+    }
+
+    .ctrl-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .ctrl-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--textFaint);
+      font-weight: 600;
+      margin-right: 2px;
+    }
+
+    .pill-row {
+      display: inline-flex;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 2px;
+      gap: 2px;
+      flex-wrap: wrap;
+    }
+
+    .ctrl-btn {
+      appearance: none;
+      background: transparent;
+      border: 0;
+      color: var(--textMuted);
+      font-family: var(--font-body);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 120ms ease-out, color 120ms ease-out;
+      white-space: nowrap;
+    }
+
+    .ctrl-btn:hover { color: var(--text); }
+    .ctrl-btn.active {
+      background: var(--accent);
+      color: var(--onAccent);
+    }
+
+    /* Variant showcase layout */
+    .stage {
+      max-width: 1440px;
+      margin: 26px auto 0;
+      padding: 0 24px;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(340px, 1fr));
+      gap: 28px;
+      align-items: start;
+    }
+
+    @media (max-width: 1180px) {
+      .stage { grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); }
+    }
+
+    .variant-col {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .variant-meta {
+      background: var(--studio-panel);
+      border: 1px solid var(--studio-border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .variant-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .variant-name {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .variant-tag {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      color: var(--accentText);
+      background: var(--selBg);
+      white-space: nowrap;
+    }
+
+    .variant-desc {
+      font-size: 12.5px;
+      line-height: 1.45;
+      color: var(--textMuted);
+    }
+
+    /* Android Phone Frame (360dp logical scale -> 376px frame) */
+    .phone {
+      width: 100%;
+      max-width: 392px;
+      margin: 0 auto;
+      background: var(--bg);
+      border: 2px solid var(--studio-border);
+      border-radius: 30px;
+      overflow: hidden;
+      position: relative;
+      height: 760px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .status-bar {
+      height: 28px;
+      padding: 0 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 11px;
+      color: var(--textMuted);
+      background: var(--bg);
+      flex-shrink: 0;
+    }
+
+    .app-header {
+      height: 52px;
+      padding: 0 8px 0 6px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg);
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      width: 44px;
+      height: 44px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: transparent;
+      border: 0;
+      color: var(--text);
+      cursor: pointer;
+      border-radius: 10px;
+      flex-shrink: 0;
+      transition: transform 120ms ease-out, color 120ms ease-out;
+    }
+
+    .icon-btn:active { transform: translateY(2px); color: var(--accentText); }
+
+    .screen-title {
+      font-family: var(--font-heading);
+      font-weight: var(--font-heading-weight);
+      font-size: 17px;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .scroll-area {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      scrollbar-width: thin;
+      scrollbar-color: var(--border) transparent;
+    }
+
+    .nav-bar {
+      height: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--bg);
+      flex-shrink: 0;
+    }
+
+    .nav-pill {
+      width: 104px;
+      height: 4px;
+      border-radius: 999px;
+      background: var(--borderStrong);
+      opacity: 0.55;
+    }
+
+    /* Maglev in-house UI primitives (1:1 DESIGN.md) */
+    .section-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 2px;
+    }
+
+    .section-title {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--textMuted);
+      letter-spacing: 0.02em;
+    }
+
+    .section-action {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accentText);
+      background: transparent;
+      border: 0;
+      cursor: pointer;
+      padding: 4px 6px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+    }
+
+    .card-body {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: var(--font-body-strong-weight);
+      color: var(--text);
+      line-height: 1.3;
+    }
+
+    .body-copy {
+      font-size: 14px;
+      line-height: 1.45;
+      color: var(--textMuted);
+    }
+
+    .caption {
+      font-size: 12px;
+      line-height: 1.45;
+      color: var(--textMuted);
+    }
+
+    .mono-line {
+      font-family: var(--font-mono);
+      font-weight: var(--font-mono-weight);
+      font-variant-numeric: tabular-nums;
+      font-size: 13px;
+      color: var(--textMuted);
+    }
+
+    .mono-strong {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      font-size: 13px;
+      color: var(--text);
+    }
+
+    /* ListRow */
+    .list-row {
+      width: 100%;
+      min-height: 52px;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: transparent;
+      border: 0;
+      text-align: left;
+      color: var(--text);
+      cursor: pointer;
+      font-family: var(--font-body);
+    }
+
+    .list-row + .list-row {
+      border-top: 1px solid var(--border);
+    }
+
+    .list-row:hover.clickable {
+      background: var(--surfaceRaised);
+    }
+
+    .list-row-text {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .list-row-title {
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--text);
+    }
+
+    .list-row-title.danger { color: var(--danger); }
+
+    .list-row-sub {
+      font-size: 12px;
+      color: var(--textMuted);
+      line-height: 1.35;
+    }
+
+    .list-row-val {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 13px;
+      color: var(--textMuted);
+      flex-shrink: 0;
+    }
+
+    /* Toggle */
+    .toggle {
+      width: 46px;
+      height: 26px;
+      border-radius: 999px;
+      border: 1px solid var(--borderStrong);
+      background: var(--surfaceRaised);
+      padding: 2px;
+      display: inline-flex;
+      align-items: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background 150ms ease-out, border-color 150ms ease-out;
+    }
+
+    .toggle.on {
+      background: var(--accent);
+      border-color: var(--accent);
+      justify-content: flex-end;
+    }
+
+    .toggle-knob {
+      width: 20px;
+      height: 20px;
+      border-radius: 999px;
+      background: var(--text);
+    }
+
+    .toggle.on .toggle-knob {
+      background: var(--onAccent);
+    }
+
+    /* TextField */
+    .tf-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .tf-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .tf-box {
+      min-height: 44px;
+      padding: 0 6px 0 12px;
+      background: var(--bg);
+      border: 1px solid var(--borderStrong);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .tf-box.on-screen { background: var(--surface); }
+    .tf-box.focused { border-color: var(--accent); }
+    .tf-box.error { border-color: var(--danger); }
+
+    .tf-input {
+      flex: 1;
+      min-width: 0;
+      border: 0;
+      background: transparent;
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 14px;
+      outline: none;
+    }
+
+    .tf-input.body-font {
+      font-family: var(--font-body);
+    }
+
+    .tf-input::placeholder { color: var(--textFaint); }
+
+    .tf-clear {
+      width: 36px;
+      height: 36px;
+      border: 0;
+      background: transparent;
+      color: var(--textMuted);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 8px;
+    }
+
+    .tf-help {
+      font-size: 12px;
+      color: var(--textMuted);
+      line-height: 1.35;
+    }
+
+    /* Buttons (1 primary per screen) */
+    .btn {
+      min-height: 44px;
+      padding: 0 16px;
+      border-radius: 10px;
+      font-family: var(--font-body);
+      font-size: 14px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: transform 120ms ease-out, opacity 120ms ease-out;
+    }
+
+    .btn:active { transform: scale(0.97); }
+    .btn.full { width: 100%; }
+    .btn.primary { background: var(--accent); color: var(--onAccent); }
+    .btn.secondary { background: var(--surfaceRaised); border-color: var(--border); color: var(--text); }
+    .btn.ghost { background: transparent; color: var(--accentText); }
+    .btn.danger { background: transparent; border-color: var(--danger); color: var(--danger); }
+    .btn.disabled { opacity: 0.45; cursor: default; }
+
+    .btn-row {
+      display: flex;
+      gap: 8px;
+      justify-content: flex-end;
+      flex-wrap: wrap;
+    }
+
+    /* Banner */
+    .banner {
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      padding: 12px;
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+    }
+
+    .banner.danger { border-color: var(--danger); background: var(--dangerBg); }
+    .banner.warning { border-color: var(--warning); background: var(--warnBg); }
+    .banner.info { border-color: var(--download); background: var(--infoBg); }
+
+    .banner-body-col { flex: 1; display: flex; flex-direction: column; gap: 4px; }
+    .banner-title { font-size: 13.5px; font-weight: 600; color: var(--text); }
+    .banner-title.danger { color: var(--danger); }
+    .banner-title.warning { color: var(--warning); }
+    .banner-text { font-size: 12.5px; color: var(--textMuted); line-height: 1.4; }
+    .banner-action {
+      margin-top: 6px;
+      align-self: flex-start;
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--borderStrong);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* ProgressBar */
+    .bar-track {
+      width: 100%;
+      height: 4px;
+      background: var(--surfaceRaised);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: var(--accent);
+      transition: width 220ms ease-out;
+    }
+
+    .bar-fill.warn { background: var(--warning); }
+    .bar-fill.danger { background: var(--danger); }
+
+    /* LoadingDots */
+    .dots { display: inline-flex; gap: 3px; align-items: center; }
+    .dot {
+      width: 4px; height: 4px; background: currentColor;
+      animation: dotBlink 960ms infinite ease-in-out;
+    }
+    .dot:nth-child(2) { animation-delay: 160ms; }
+    .dot:nth-child(3) { animation-delay: 320ms; }
+    @keyframes dotBlink {
+      0%, 100% { opacity: 0.3; }
+      50% { opacity: 1; }
+    }
+
+    /* SegmentedControl / Chips */
+    .seg {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 4px;
+    }
+
+    .seg-opt {
+      min-height: 36px;
+      border-radius: 7px;
+      border: 0;
+      background: transparent;
+      color: var(--textMuted);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .seg-opt.on {
+      background: var(--selBg);
+      color: var(--accentText);
+      border: 1px solid var(--accent);
+    }
+
+    /* Subtitle Sheet view inside phone */
+    .sheet-backdrop {
+      flex: 1;
+      background: var(--overlay);
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+    }
+
+    .sheet {
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      border-radius: 20px 20px 0 0;
+      padding: 10px 16px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-height: 92%;
+      overflow-y: auto;
+    }
+
+    .sheet-handle {
+      width: 36px;
+      height: 4px;
+      border-radius: 999px;
+      background: var(--borderStrong);
+      margin: 0 auto 4px;
+      opacity: 0.7;
+    }
+
+    .sheet-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .sheet-title {
+      font-family: var(--font-heading);
+      font-weight: var(--font-heading-weight);
+      font-size: 17px;
+      color: var(--text);
+    }
+
+    .sub-row {
+      border: 1px solid var(--border);
+      background: var(--bg);
+      border-radius: 10px;
+      padding: 11px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .sub-row.selected {
+      border-color: var(--accent);
+      background: var(--selBg);
+    }
+
+    .sub-rel {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      color: var(--text);
+      line-height: 1.3;
+      word-break: break-word;
+    }
+
+    .sub-meta {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--textMuted);
+    }
+
+    .sub-exact {
+      color: var(--accentText);
+      font-weight: 700;
+    }
+
+    .divider {
+      height: 1px;
+      background: var(--border);
+      width: 100%;
+    }
+
+    /* Overlay Bottom Sheet inside Variant C Settings screen */
+    .phone-overlay {
+      position: absolute;
+      inset: 28px 0 18px 0;
+      background: var(--overlay);
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      z-index: 20;
+    }
+  </style>
+</head>
+<body>
+  <header class="studio-bar">
+    <div class="studio-inner">
+      <div class="studio-top">
+        <div class="brand-lockup">
+          <span class="brand-word">MAGLEV</span>
+          <span class="brand-sub">Issue #259 · OpenSubtitles.com UI Variants (in-house design tokens)</span>
+        </div>
+        <div class="controls-grid">
+          <div class="ctrl-group">
+            <span class="ctrl-label">Theme</span>
+            <div class="pill-row" id="theme-controls">
+              <button class="ctrl-btn active" data-theme="oled">OLED</button>
+              <button class="ctrl-btn" data-theme="dim">Dim</button>
+              <button class="ctrl-btn" data-theme="light">Light</button>
+            </div>
+          </div>
+          <div class="ctrl-group">
+            <span class="ctrl-label">Font</span>
+            <div class="pill-row" id="font-controls">
+              <button class="ctrl-btn active" data-font="clean">Clean</button>
+              <button class="ctrl-btn" data-font="retro">Retro</button>
+              <button class="ctrl-btn" data-font="mono">Mono</button>
+            </div>
+          </div>
+          <div class="ctrl-group">
+            <span class="ctrl-label">Screen</span>
+            <div class="pill-row" id="screen-controls">
+              <button class="ctrl-btn active" data-screen="settings">Settings › OpenSubtitles</button>
+              <button class="ctrl-btn" data-screen="sheet">Find subtitles sheet</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="controls-grid">
+        <div class="ctrl-group">
+          <span class="ctrl-label">State</span>
+          <div class="pill-row" id="state-controls">
+            <button class="ctrl-btn" data-state="noKey">No key</button>
+            <button class="ctrl-btn" data-state="editing">Editing</button>
+            <button class="ctrl-btn" data-state="checking">Checking</button>
+            <button class="ctrl-btn active" data-state="working">Working (17/20)</button>
+            <button class="ctrl-btn" data-state="rejected">Key rejected</button>
+            <button class="ctrl-btn" data-state="exhausted">Quota used up</button>
+            <button class="ctrl-btn" data-state="offline">Offline</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="stage" id="stage"></main>
+
+  <script>
+    const ICONS = {
+      back: `<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M20 11v2H8v2H6v-2H4v-2h2V9h2v2h12zM10 7H8v2h2V7zm0 0h2V5h-2v2zm0 10H8v-2h2v2zm0 0h2v2h-2v-2z"/></svg>`,
+      lock: `<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M15 2H9v2H7v4H4v14h16V8h-3V4h-2V2zm0 2v4H9V4h6zm-6 6h9v10H6V10h3zm4 3h-2v4h2v-4z"/></svg>`,
+      search: `<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M6 2h8v2H6V2zM4 6V4h2v2H4zm0 8H2V6h2v8zm2 2H4v-2h2v2zm8 0v2H6v-2h8zm2-2h-2v2h2v2h2v2h2v2h2v-2h-2v-2h-2v-2h-2v-2zm0-8h2v8h-2V6zm0 0V4h-2v2h2z"/></svg>`,
+      close: `<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M5 5h2v2H5V5zm4 4H7V7h2v2zm2 2H9V9h2v2zm2 0h-2v2H9v2H7v2H5v2h2v-2h2v-2h2v-2h2v2h2v2h2v2h2v-2h-2v-2h-2v-2h-2v-2zm2-2v2h-2V9h2zm2-2v2h-2V7h2zm0 0V5h2v2h-2z"/></svg>`,
+      warning: `<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M11 3h2v2h2v2h2v2h2v2h2v2h2v4h-2v2H3v-2H1v-4h2v-2h2V9h2V7h2V5h2V3zm0 4H9v2H7v2H5v2H3v4h18v-4h-2v-2h-2V9h-2V7h-2V5h-2v2zm2 3v5h-2v-5h2zm0 6v2h-2v-2h2z"/></svg>`,
+      chevron: `<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5h2v2H8V5zm4 4h-2V7h2v2zm2 2h-2V9h2v2zm0 2h2v-2h-2v2zm-2 2h2v-2h-2v2zm0 0h-2v2h2v-2zm-4 4h2v-2H8v2z"/></svg>`,
+      user: `<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M15 2H9v2H7v6h2V4h6V2zm0 8H9v2h6v-2zm0-6h2v6h-2V4zM4 16h2v-2h12v2H6v4h12v-4h2v6H4v-6z"/></svg>`,
+      subtitles: `<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M2 4h20v16H2V4zm2 2v12h16V6H4zm2 6h4v2H6v-2zm6 0h6v2h-6v-2zm-6 3h7v2H6v-2zm9 0h3v2h-3v-2z"/></svg>`,
+      network: `<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M16 4h-2v2h2v2H6v2H4v4h2v2h10v2h-2v2h2v-2h2v-2h2v-2h2v-4h-2V8h-2V6h-2V4z"/></svg>`,
+    };
+
+    const appState = {
+      state: 'working',      // noKey | editing | checking | working | rejected | exhausted | offline
+      screen: 'settings',    // settings | sheet
+      loginMode: 'anon',     // anon (5/day) | account (20/day)
+      autoUse: false,
+      showLoginFields: false,
+      sheetModal: null,      // Variant C: 'key' | 'account' | null
+      keyText: 'os_live_••••••••••••8f3a',
+      username: 'cinema_fan',
+    };
+
+    const VARIANTS = [
+      {
+        id: 'A',
+        name: 'Variant A · Provider Mirror',
+        tag: 'Closest to Assistant',
+        desc: '1:1 parity with Settings › Assistant › Provider. Single state-driven Card, inline collapsible login, and a compact summary card once tested.',
+      },
+      {
+        id: 'B',
+        name: 'Variant B · Split Cards',
+        tag: 'Clearest Hierarchy',
+        desc: 'Three focused SectionHeader cards: API key, optional account login (clearly contrasting 5/day vs 20/day), and Today\'s allowance + auto-search toggle.',
+      },
+      {
+        id: 'C',
+        name: 'Variant C · ListRows + Sheet',
+        tag: 'Most Compact',
+        desc: 'Matches Settings › Storage and Updates. Clean ListRows with live values that open a bottom Sheet when tapped, leaving room for long status or errors.',
+      },
+    ];
+
+    function quotaNumbers() {
+      const limit = appState.loginMode === 'account' ? 20 : 5;
+      if (appState.state === 'exhausted') return { left: 0, limit, used: limit, reset: '05:30' };
+      const left = appState.loginMode === 'account' ? 17 : 4;
+      return { left, limit, used: limit - left, reset: '05:30' };
+    }
+
+    function statusBannerHtml() {
+      const q = quotaNumbers();
+      if (appState.state === 'rejected') {
+        return `<div class="banner danger">
+          <span style="color:var(--danger);flex-shrink:0">${ICONS.warning}</span>
+          <div class="banner-body-col">
+            <div class="banner-title danger">OpenSubtitles didn't accept this key</div>
+            <div class="banner-text">Paste it again or make a new consumer key on opensubtitles.com.</div>
+          </div>
+        </div>`;
+      }
+      if (appState.state === 'exhausted') {
+        return `<div class="banner warning">
+          <span style="color:var(--warning);flex-shrink:0">${ICONS.warning}</span>
+          <div class="banner-body-col">
+            <div class="banner-title warning">You've used today's OpenSubtitles downloads</div>
+            <div class="banner-text">More at ${q.reset}. Search still works without downloading.</div>
+          </div>
+        </div>`;
+      }
+      if (appState.state === 'offline') {
+        return `<div class="banner danger">
+          <span style="color:var(--danger);flex-shrink:0">${ICONS.warning}</span>
+          <div class="banner-body-col">
+            <div class="banner-title danger">Couldn't reach OpenSubtitles</div>
+            <div class="banner-text">Check your connection, then test again.</div>
+          </div>
+        </div>`;
+      }
+      return '';
+    }
+
+    function keyFieldHtml(onSurface = true, valueOverride) {
+      const val = valueOverride ?? (appState.state === 'noKey' ? '' : appState.keyText);
+      const err = appState.state === 'rejected';
+      return `<div class="tf-wrap">
+        <label class="tf-label">API key</label>
+        <div class="tf-box ${onSurface ? '' : 'on-screen'} ${err ? 'error' : val ? 'focused' : ''}">
+          <input class="tf-input" type="password" value="${val}" placeholder="Paste your key" readonly />
+          ${val ? `<button class="tf-clear" title="Clear" onclick="clearKey()">${ICONS.close}</button>` : ''}
+        </div>
+        <span class="tf-help">Free from opensubtitles.com › API Consumers. Kept in secure storage.</span>
+      </div>`;
+    }
+
+    function accountFieldsHtml() {
+      return `
+        <div class="tf-wrap">
+          <label class="tf-label">Username</label>
+          <div class="tf-box">
+            <input class="tf-input body-font" value="${appState.loginMode === 'account' ? appState.username : ''}" placeholder="OpenSubtitles username" readonly />
+          </div>
+        </div>
+        <div class="tf-wrap">
+          <label class="tf-label">Password</label>
+          <div class="tf-box">
+            <input class="tf-input" type="password" value="${appState.loginMode === 'account' ? '••••••••••' : ''}" placeholder="Used once for a 24 h token" readonly />
+          </div>
+          <span class="tf-help">Only the temporary session token is kept. Your password is never saved.</span>
+        </div>`;
+    }
+
+    function toggleHtml(on, action) {
+      return `<button class="toggle ${on ? 'on' : ''}" onclick="${action}" aria-label="Toggle"><span class="toggle-knob"></span></button>`;
+    }
+
+    function renderVariantA() {
+      const q = quotaNumbers();
+      const s = appState.state;
+      const testing = s === 'checking';
+
+      let mainCard = '';
+      if (s === 'noKey') {
+        mainCard = `<div class="card"><div class="card-body">
+          <div class="card-title">Add a key to search OpenSubtitles</div>
+          <div class="body-copy">Matches videos by file fingerprint for exact timing. A free key gives ${q.limit === 20 ? '20' : '5'} downloads a day (20 with a free account).</div>
+          <button class="btn primary full" onclick="setState('editing')">Add API key</button>
+          <button class="btn ghost full" onclick="setState('editing'); appState.showLoginFields = true; render();">Also sign in to an account</button>
+        </div></div>`;
+      } else if (s === 'working' || s === 'exhausted') {
+        const pct = Math.round((q.left / q.limit) * 100);
+        mainCard = `<div class="card"><div class="card-body">
+          ${statusBannerHtml()}
+          <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;">
+            <span class="card-title">OpenSubtitles</span>
+            <span class="mono-strong">${q.left} of ${q.limit} left today</span>
+          </div>
+          <div class="bar-track"><div class="bar-fill ${s === 'exhausted' ? 'warn' : ''}" style="width:${pct}%"></div></div>
+          <div class="mono-line">${appState.loginMode === 'account' ? `Signed in as ${appState.username} · Token valid 23 h` : 'API key only (no account · 5/day)'}</div>
+          <div class="caption">File fingerprints and title searches go to api.opensubtitles.com using your key.</div>
+          <div class="btn-row">
+            <button class="btn danger" onclick="setState('noKey')">Remove key</button>
+            <button class="btn secondary" onclick="setState('editing')">Change</button>
+          </div>
+        </div></div>`;
+      } else {
+        mainCard = `<div class="card"><div class="card-body">
+          ${statusBannerHtml()}
+          ${keyFieldHtml(true)}
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span class="tf-label">Optional account sign-in</span>
+            <button class="section-action" onclick="toggleAccountMode()">${appState.showLoginFields ? 'Hide' : appState.loginMode === 'account' ? 'Signed in (20/day)' : 'Raise limit to 20/day'}</button>
+          </div>
+          ${appState.showLoginFields ? accountFieldsHtml() : ''}
+          <div class="caption">File names and a 64 KB fingerprint of finished videos are sent to OpenSubtitles when you search.</div>
+          <button class="btn primary full ${testing ? 'disabled' : ''}" onclick="runTest()">
+            ${testing ? '<span class="dots"><span class="dot"></span><span class="dot"></span><span class="dot"></span></span> Testing' : 'Test key'}
+          </button>
+        </div></div>`;
+      }
+
+      const extraRows = (s === 'working' || s === 'exhausted') ? `
+        <div class="section-group">
+          <div class="section-header"><span class="section-title">When adding videos</span></div>
+          <div class="card">
+            <div class="list-row">
+              <div class="list-row-text">
+                <span class="list-row-title">Use OpenSubtitles automatically</span>
+                <span class="list-row-sub">Searches first, then downloads up to 1 match if your daily allowance allows.</span>
+              </div>
+              ${toggleHtml(appState.autoUse, 'toggleAuto()')}
+            </div>
+          </div>
+        </div>` : '';
+
+      return `${mainCard}${extraRows}<div class="caption">Nothing is sent to OpenSubtitles until a key is saved and you turn on subtitle search.</div>`;
+    }
+
+    function renderVariantB() {
+      const q = quotaNumbers();
+      const s = appState.state;
+      const testing = s === 'checking';
+      const pct = Math.round((q.left / q.limit) * 100);
+
+      const keyCard = `<div class="section-group">
+        <div class="section-header">
+          <span class="section-title">API key</span>
+          ${s === 'working' ? `<span class="mono-line" style="color:var(--accentText)">Ready</span>` : ''}
+        </div>
+        <div class="card"><div class="card-body">
+          ${statusBannerHtml()}
+          ${s === 'noKey'
+            ? `<div class="body-copy">Bring your own free consumer key from opensubtitles.com. No key is shipped in Maglev.</div>
+               ${keyFieldHtml(true, '')}`
+            : keyFieldHtml(true)}
+          <div class="btn-row" style="justify-content:stretch;">
+            ${s === 'working' || s === 'exhausted'
+              ? `<button class="btn danger" style="flex:1" onclick="setState('noKey')">Remove key</button>
+                 <button class="btn secondary" style="flex:1" onclick="runTest()">Re-check</button>`
+              : `<button class="btn primary full ${testing ? 'disabled' : ''}" onclick="runTest()">
+                  ${testing ? '<span class="dots"><span class="dot"></span><span class="dot"></span><span class="dot"></span></span> Checking key' : 'Test & save key'}
+                 </button>`}
+          </div>
+        </div></div>
+      </div>`;
+
+      const accountCard = `<div class="section-group">
+        <div class="section-header"><span class="section-title">Account (optional)</span></div>
+        <div class="card"><div class="card-body">
+          <div class="seg">
+            <button class="seg-opt ${appState.loginMode === 'anon' ? 'on' : ''}" onclick="setLoginMode('anon')">Key only · 5/day</button>
+            <button class="seg-opt ${appState.loginMode === 'account' ? 'on' : ''}" onclick="setLoginMode('account')">Free account · 20/day</button>
+          </div>
+          ${appState.loginMode === 'account'
+            ? (s === 'working' || s === 'exhausted'
+                ? `<div class="mono-line">Signed in as ${appState.username} · Token expires in 23 h</div>
+                   <div class="btn-row"><button class="btn secondary" onclick="setLoginMode('anon')">Sign out</button></div>`
+                : `${accountFieldsHtml()}
+                   <button class="btn secondary full" onclick="runTest()">Sign in & get token</button>`)
+            : `<div class="caption">Without signing in, OpenSubtitles allows 5 downloads every 24 hours per IP.</div>`}
+        </div></div>
+      </div>`;
+
+      const quotaCard = (s === 'working' || s === 'exhausted') ? `<div class="section-group">
+        <div class="section-header"><span class="section-title">Today's allowance</span></div>
+        <div class="card">
+          <div class="card-body" style="gap:10px;">
+            <div style="display:flex;justify-content:space-between;align-items:baseline;">
+              <span class="mono-strong">${q.left} of ${q.limit} downloads left</span>
+              <span class="caption">Resets ${q.reset}</span>
+            </div>
+            <div class="bar-track"><div class="bar-fill ${s === 'exhausted' ? 'warn' : ''}" style="width:${pct}%"></div></div>
+          </div>
+          <div class="list-row" style="border-top:1px solid var(--border)">
+            <div class="list-row-text">
+              <span class="list-row-title">Use automatically</span>
+              <span class="list-row-sub">Never downloads once today's allowance reaches 0.</span>
+            </div>
+            ${toggleHtml(appState.autoUse, 'toggleAuto()')}
+          </div>
+        </div>
+      </div>` : '';
+
+      return `${keyCard}${accountCard}${quotaCard}`;
+    }
+
+    function renderVariantC() {
+      const q = quotaNumbers();
+      const s = appState.state;
+      const keySummary = s === 'noKey' ? 'Not set' : s === 'checking' ? 'Checking…' : s === 'rejected' ? 'Rejected' : 'Saved';
+      const accSummary = appState.loginMode === 'account' ? appState.username : 'None · 5/day';
+      const quotaSummary = s === 'noKey' ? '—' : s === 'exhausted' ? `0 left · ${q.reset}` : `${q.left} of ${q.limit} left`;
+
+      const banner = statusBannerHtml();
+      const modal = appState.sheetModal ? renderVariantCSheet() : '';
+
+      return `
+        ${banner}
+        <div class="section-group">
+          <div class="section-header"><span class="section-title">Connection</span></div>
+          <div class="card">
+            <button class="list-row clickable" onclick="openSheet('key')">
+              <span style="color:var(--accentText)">${ICONS.lock}</span>
+              <div class="list-row-text">
+                <span class="list-row-title">API key</span>
+                <span class="list-row-sub">${s === 'noKey' ? 'Paste your opensubtitles.com key' : 'Stored securely · api.opensubtitles.com'}</span>
+              </div>
+              <span class="list-row-val" style="${s === 'rejected' ? 'color:var(--danger)' : ''}">${keySummary}</span>
+              <span style="color:var(--textMuted)">${ICONS.chevron}</span>
+            </button>
+            <button class="list-row clickable" onclick="openSheet('account')">
+              <span style="color:var(--accentText)">${ICONS.user}</span>
+              <div class="list-row-text">
+                <span class="list-row-title">Account sign-in</span>
+                <span class="list-row-sub">Optional · raises limit from 5 to 20 a day</span>
+              </div>
+              <span class="list-row-val">${accSummary}</span>
+              <span style="color:var(--textMuted)">${ICONS.chevron}</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="section-group">
+          <div class="section-header"><span class="section-title">Downloads</span></div>
+          <div class="card">
+            <div class="list-row">
+              <div class="list-row-text">
+                <span class="list-row-title">Remaining today</span>
+                <span class="list-row-sub">${s === 'exhausted' ? `Allowance refills at ${q.reset}.` : 'Reported by OpenSubtitles on each download.'}</span>
+              </div>
+              <span class="list-row-val" style="${s === 'exhausted' ? 'color:var(--warning)' : ''}">${quotaSummary}</span>
+            </div>
+            <div class="list-row">
+              <div class="list-row-text">
+                <span class="list-row-title">Use for automatic subtitles</span>
+                <span class="list-row-sub">Search matches without spending downloads until one is saved.</span>
+              </div>
+              ${toggleHtml(appState.autoUse, 'toggleAuto()')}
+            </div>
+          </div>
+        </div>
+
+        ${s !== 'noKey' ? `
+        <div class="card">
+          <button class="list-row clickable" onclick="setState('noKey')">
+            <div class="list-row-text"><span class="list-row-title danger">Remove key &amp; sign out</span></div>
+          </button>
+        </div>` : `
+        <button class="btn primary full" onclick="openSheet('key')">Set up OpenSubtitles</button>`}
+
+        <div class="caption">When you search, Maglev sends the file name and a fingerprint of finished videos to OpenSubtitles. Typed searches never send a fingerprint.</div>
+        ${modal}
+      `;
+    }
+
+    function renderVariantCSheet() {
+      const isKey = appState.sheetModal === 'key';
+      return `<div class="phone-overlay" onclick="if(event.target===this) closeSheet()">
+        <div class="sheet">
+          <div class="sheet-handle"></div>
+          <div class="sheet-title-row">
+            <span class="sheet-title">${isKey ? 'OpenSubtitles API key' : 'OpenSubtitles account'}</span>
+            <button class="icon-btn" onclick="closeSheet()">${ICONS.close}</button>
+          </div>
+          ${isKey ? keyFieldHtml(true) : accountFieldsHtml()}
+          <div class="caption">${isKey ? 'Get a free key from opensubtitles.com › Profile › API Consumers.' : 'Maglev exchanges this once for a 24-hour Bearer token.'}</div>
+          <button class="btn primary full" onclick="closeSheet(); runTest();">${isKey ? 'Test & save key' : 'Sign in'}</button>
+        </div>
+      </div>`;
+    }
+
+    function renderSheetPreview(variantId) {
+      const q = quotaNumbers();
+      const s = appState.state;
+
+      const banner = s === 'exhausted'
+        ? `<div class="banner warning">
+            <span style="color:var(--warning);flex-shrink:0">${ICONS.warning}</span>
+            <div class="banner-body-col">
+              <div class="banner-title warning">You've used today's OpenSubtitles downloads</div>
+              <div class="banner-text">More at ${q.reset}. Pick another source or wait until reset.</div>
+              <button class="banner-action" onclick="setScreen('settings')">Open settings</button>
+            </div>
+          </div>`
+        : s === 'rejected'
+        ? `<div class="banner danger">
+            <span style="color:var(--danger);flex-shrink:0">${ICONS.warning}</span>
+            <div class="banner-body-col">
+              <div class="banner-title danger">OpenSubtitles rejected your key</div>
+              <div class="banner-text">Other subtitle sources still loaded normally.</div>
+              <button class="banner-action" onclick="setScreen('settings')">Fix key</button>
+            </div>
+          </div>`
+        : '';
+
+      const osShown = s === 'working' || s === 'exhausted';
+      const downloadDisabled = s === 'exhausted' ? 'disabled' : '';
+
+      // Show distinct footer/badge treatment slightly per variant context while preserving SubtitleSheet
+      const quotaNote = osShown
+        ? `<div class="caption">${variantId === 'B' ? `OpenSubtitles: ${q.left} of ${q.limit} downloads left today.` : `${q.left} OpenSubtitles downloads left today.`}</div>`
+        : `<div class="caption">Searched 3 other sources · OpenSubtitles off (${s === 'noKey' ? 'no key' : s}).</div>`;
+
+      return `<div class="sheet-backdrop">
+        <div class="sheet">
+          <div class="sheet-handle"></div>
+          <div class="sheet-title-row">
+            <span class="sheet-title">Find subtitles</span>
+            <button class="icon-btn" onclick="setScreen('settings')">${ICONS.close}</button>
+          </div>
+          <div class="mono-line">Searching for: <strong style="color:var(--text)">Dune.Part.Two.2024.1080p.WEB-DL.mkv</strong></div>
+          ${banner}
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            ${osShown ? `
+            <div class="sub-row selected">
+              <div class="sub-rel">Dune.Part.Two.2024.1080p.WEB-DL.DDP5.1.H.264-FLUX</div>
+              <div class="sub-meta"><span class="sub-exact">Exact match for this file</span> · OpenSubtitles · EN</div>
+            </div>` : ''}
+            <div class="sub-row ${!osShown ? 'selected' : ''}">
+              <div class="sub-rel">Dune.Part.Two.2024.1080p.AMZN.WEB-DL.H264</div>
+              <div class="sub-meta"><span style="color:var(--text)">Probably fits</span> · Podnapisi · EN</div>
+            </div>
+            <div class="sub-row">
+              <div class="sub-rel">Dune.Part.Two.2024.720p.WEB-DL.SDH</div>
+              <div class="sub-meta">HI · SubDL · EN</div>
+            </div>
+          </div>
+          ${quotaNote}
+          <button class="btn primary full ${downloadDisabled}" onclick="if('${s}'!=='exhausted'){ setScreen('settings'); }">
+            ${s === 'exhausted' ? 'OpenSubtitles limit reached · Pick another row' : 'Download subtitle'}
+          </button>
+        </div>
+      </div>`;
+    }
+
+    function render() {
+      const stage = document.getElementById('stage');
+      stage.innerHTML = VARIANTS.map((v) => {
+        const title = appState.screen === 'settings' ? 'OpenSubtitles' : 'Download detail';
+        const content = appState.screen === 'settings'
+          ? (v.id === 'A' ? renderVariantA() : v.id === 'B' ? renderVariantB() : renderVariantC())
+          : renderSheetPreview(v.id);
+
+        return `
+          <section class="variant-col">
+            <div class="variant-meta">
+              <div class="variant-head">
+                <h2 class="variant-name">${v.name}</h2>
+                <span class="variant-tag">${v.tag}</span>
+              </div>
+              <p class="variant-desc">${v.desc}</p>
+            </div>
+            <div class="phone">
+              <div class="status-bar"><span>10:52</span><span>5G · 84%</span></div>
+              <div class="app-header">
+                <button class="icon-btn" onclick="if(appState.screen==='sheet') setScreen('settings')">${ICONS.back}</button>
+                <div class="screen-title">${title}</div>
+              </div>
+              ${appState.screen === 'settings' ? `<div class="scroll-area">${content}</div>` : content}
+              <div class="nav-bar"><div class="nav-pill"></div></div>
+            </div>
+          </section>
+        `;
+      }).join('');
+    }
+
+    // Studio state controllers
+    function syncButtons(groupSelector, attr, val) {
+      document.querySelectorAll(`${groupSelector} .ctrl-btn`).forEach((b) => {
+        b.classList.toggle('active', b.getAttribute(attr) === val);
+      });
+    }
+
+    window.setState = (next) => {
+      appState.state = next;
+      syncButtons('#state-controls', 'data-state', next);
+      render();
+    };
+    window.setScreen = (next) => {
+      appState.screen = next;
+      appState.sheetModal = null;
+      syncButtons('#screen-controls', 'data-screen', next);
+      render();
+    };
+    window.setLoginMode = (m) => { appState.loginMode = m; render(); };
+    window.toggleAccountMode = () => { appState.showLoginFields = !appState.showLoginFields; render(); };
+    window.toggleAuto = () => { appState.autoUse = !appState.autoUse; render(); };
+    window.clearKey = () => { appState.state = 'editing'; appState.keyText = ''; render(); };
+    window.openSheet = (kind) => { appState.sheetModal = kind; render(); };
+    window.closeSheet = () => { appState.sheetModal = null; render(); };
+    window.runTest = () => {
+      setState('checking');
+      setTimeout(() => {
+        if (appState.state === 'checking') {
+          appState.keyText = 'os_live_••••••••••••8f3a';
+          setState('working');
+        }
+      }, 650);
+    };
+
+    document.getElementById('theme-controls').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-theme]');
+      if (!btn) return;
+      const t = btn.getAttribute('data-theme');
+      document.documentElement.setAttribute('data-theme', t);
+      syncButtons('#theme-controls', 'data-theme', t);
+    });
+    document.getElementById('font-controls').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-font]');
+      if (!btn) return;
+      const f = btn.getAttribute('data-font');
+      document.documentElement.setAttribute('data-font', f);
+      syncButtons('#font-controls', 'data-font', f);
+    });
+    document.getElementById('screen-controls').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-screen]');
+      if (!btn) return;
+      setScreen(btn.getAttribute('data-screen'));
+    });
+    document.getElementById('state-controls').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-state]');
+      if (!btn) return;
+      setState(btn.getAttribute('data-state'));
+    });
+
+    render();
+  </script>
+</body>
+</html>
