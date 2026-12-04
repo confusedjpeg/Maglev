@@ -807,6 +807,84 @@
       width: 100%;
     }
 
+    /* ProviderRow (matches components/search-providers/ProviderRow.tsx) */
+    .prov-row {
+      display: flex;
+      align-items: center;
+      min-height: 64px;
+      padding: 8px 12px;
+      gap: 8px;
+    }
+
+    .prov-row + .prov-row { border-top: 1px solid var(--border); }
+
+    .prov-main {
+      flex: 1;
+      min-width: 0;
+      min-height: 52px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: transparent;
+      border: 0;
+      text-align: left;
+      color: var(--text);
+      cursor: pointer;
+      padding: 0;
+      font-family: var(--font-body);
+    }
+
+    .monogram {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surfaceRaised);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 12px;
+      color: var(--accentText);
+      flex-shrink: 0;
+    }
+
+    .monogram.off {
+      background: transparent;
+      border-color: var(--borderStrong);
+      border-style: dashed;
+      color: var(--textMuted);
+    }
+
+    .prov-texts {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .prov-name {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .prov-name.off { color: var(--textMuted); }
+
+    .prov-note {
+      font-size: 12px;
+      line-height: 1.35;
+      color: var(--textMuted);
+    }
+
+    .prov-note.warning { color: var(--warning); }
+    .prov-note.danger { color: var(--danger); }
+
     /* Overlay Bottom Sheet inside Variant C Settings screen */
     .phone-overlay {
       position: absolute;
@@ -847,7 +925,8 @@
           <div class="ctrl-group">
             <span class="ctrl-label">Screen</span>
             <div class="pill-row" id="screen-controls">
-              <button class="ctrl-btn active" data-screen="settings">Settings › OpenSubtitles</button>
+              <button class="ctrl-btn active" data-screen="sources">Sources flow (recommended)</button>
+              <button class="ctrl-btn" data-screen="settings">Key setup (A / B / C)</button>
               <button class="ctrl-btn" data-screen="sheet">Find subtitles sheet</button>
             </div>
           </div>
@@ -887,7 +966,8 @@
 
     const appState = {
       state: 'working',      // noKey | editing | checking | working | rejected | exhausted | offline
-      screen: 'settings',    // settings | sheet
+      screen: 'sources',     // sources | settings | sheet
+      osEnabled: true,
       loginMode: 'anon',     // anon (5/day) | account (20/day)
       autoUse: false,
       showLoginFields: false,
@@ -1269,8 +1349,127 @@
       </div>`;
     }
 
+    function openSubtitlesSourceStatus() {
+      const q = quotaNumbers();
+      const s = appState.state;
+      const hasKey = s === 'working' || s === 'rejected' || s === 'exhausted' || s === 'offline';
+
+      if (s === 'noKey' || s === 'editing') {
+        return { enabled: false, note: 'Needs your API key · By fingerprint and name', tone: 'normal' };
+      }
+      if (s === 'checking') {
+        return { enabled: false, note: 'Checking API key… · By fingerprint and name', tone: 'normal' };
+      }
+      if (!appState.osEnabled && hasKey) {
+        return { enabled: false, note: 'Key saved · By fingerprint and name', tone: 'normal' };
+      }
+      if (s === 'rejected') {
+        return { enabled: true, note: 'Key rejected · Tap to fix', tone: 'danger' };
+      }
+      if (s === 'exhausted') {
+        return { enabled: true, note: `Out of downloads until ${q.reset} · Search still works`, tone: 'warning' };
+      }
+      if (s === 'offline') {
+        return { enabled: true, note: "Couldn't reach OpenSubtitles · Tap to retry", tone: 'warning' };
+      }
+      return { enabled: true, note: `By fingerprint and name · ${q.left} of ${q.limit} left today`, tone: 'normal' };
+    }
+
+    function renderSourcesList() {
+      const os = openSubtitlesSourceStatus();
+      const baseOn = [
+        { abbr: 'PO', name: 'Podnapisi', note: 'By name and IMDb · Many languages', tone: 'normal', enabled: true },
+        { abbr: 'SD', name: 'SubDL', note: 'By name and IMDb · Many languages', tone: 'normal', enabled: true },
+      ];
+      const osRow = { abbr: 'OS', name: 'OpenSubtitles', note: os.note, tone: os.tone, enabled: os.enabled, isOs: true };
+      const onList = os.enabled ? [osRow, ...baseOn] : baseOn;
+      const offList = os.enabled
+        ? [{ abbr: 'KA', name: 'Kitsunekko', note: 'By name · Japanese, English', tone: 'normal', enabled: false }]
+        : [osRow, { abbr: 'KA', name: 'Kitsunekko', note: 'By name · Japanese, English', tone: 'normal', enabled: false }];
+
+      const renderRow = (r) => {
+        const clickHandler = r.isOs ? `setScreen('settings')` : '';
+        const toggleHandler = r.isOs ? `toggleOsInSources()` : '';
+        return `<div class="prov-row">
+          <button class="prov-main" ${clickHandler ? `onclick="${clickHandler}"` : ''}>
+            <div class="monogram ${r.enabled ? '' : 'off'}">${r.abbr}</div>
+            <div class="prov-texts">
+              <div class="prov-name ${r.enabled ? '' : 'off'}">${r.name}</div>
+              <div class="prov-note ${r.tone}">${r.note}</div>
+            </div>
+          </button>
+          ${toggleHtml(r.enabled, toggleHandler)}
+        </div>`;
+      };
+
+      return `
+        <div class="caption">Maglev checks the enabled sources below when finding subtitles.</div>
+        <div class="caption">Built-in list</div>
+        <div class="section-group">
+          <div class="section-header"><span class="section-title">On (${onList.length})</span></div>
+          <div class="card">${onList.map(renderRow).join('')}</div>
+        </div>
+        <div class="section-group">
+          <div class="section-header"><span class="section-title">Off</span></div>
+          <div class="card">${offList.map(renderRow).join('')}</div>
+        </div>
+        <div class="caption">Tap OpenSubtitles anytime to manage your key, optional account, or daily allowance.</div>
+      `;
+    }
+
+    const SOURCES_FLOW_COLS = [
+      {
+        name: '1 · Settings › Subtitles › Sources',
+        tag: 'Recommended placement',
+        desc: 'OpenSubtitles lives inside Sources. Toggle is off until a key works; tapping the row (or toggling without a key) opens key setup. Status shows inline.',
+        headerTitle: 'Sources',
+        isSheet: false,
+        contentFn: () => renderSourcesList(),
+      },
+      {
+        name: '2 · Settings › OpenSubtitles (Variant B)',
+        tag: 'Key & quota screen',
+        desc: 'Three focused cards: API key, optional Account (5/day vs 20/day), and Today\'s allowance. Tapping Back returns to Sources with updated status.',
+        headerTitle: 'OpenSubtitles',
+        isSheet: false,
+        contentFn: () => renderVariantB(),
+      },
+      {
+        name: '3 · Find subtitles sheet',
+        tag: 'Live consumer view',
+        desc: 'Shows how the key, rejection banner, and daily download allowance surface inside Download detail › Find subtitles.',
+        headerTitle: 'Download detail',
+        isSheet: true,
+        contentFn: () => renderSheetPreview('B'),
+      },
+    ];
+
     function render() {
       const stage = document.getElementById('stage');
+      if (appState.screen === 'sources') {
+        stage.innerHTML = SOURCES_FLOW_COLS.map((c) => `
+          <section class="variant-col">
+            <div class="variant-meta">
+              <div class="variant-head">
+                <h2 class="variant-name">${c.name}</h2>
+                <span class="variant-tag">${c.tag}</span>
+              </div>
+              <p class="variant-desc">${c.desc}</p>
+            </div>
+            <div class="phone">
+              <div class="status-bar"><span>10:52</span><span>5G · 84%</span></div>
+              <div class="app-header">
+                <button class="icon-btn">${ICONS.back}</button>
+                <div class="screen-title">${c.headerTitle}</div>
+              </div>
+              ${c.isSheet ? c.contentFn() : `<div class="scroll-area">${c.contentFn()}</div>`}
+              <div class="nav-bar"><div class="nav-pill"></div></div>
+            </div>
+          </section>
+        `).join('');
+        return;
+      }
+
       stage.innerHTML = VARIANTS.map((v) => {
         const title = appState.screen === 'settings' ? 'OpenSubtitles' : 'Download detail';
         const content = appState.screen === 'settings'
@@ -1321,6 +1520,14 @@
     window.setLoginMode = (m) => { appState.loginMode = m; render(); };
     window.toggleAccountMode = () => { appState.showLoginFields = !appState.showLoginFields; render(); };
     window.toggleAuto = () => { appState.autoUse = !appState.autoUse; render(); };
+    window.toggleOsInSources = () => {
+      if (appState.state === 'noKey' || appState.state === 'editing') {
+        setState('editing');
+        return;
+      }
+      appState.osEnabled = !appState.osEnabled;
+      render();
+    };
     window.clearKey = () => { appState.state = 'editing'; appState.keyText = ''; render(); };
     window.openSheet = (kind) => { appState.sheetModal = kind; render(); };
     window.closeSheet = () => { appState.sheetModal = null; render(); };
