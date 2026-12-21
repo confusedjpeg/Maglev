@@ -1866,6 +1866,7 @@ function BrowserScreen({ inTab = false }: { inTab?: boolean }) {
         pageUrl={page?.url}
         userAgent={page?.userAgent}
         onClose={() => setStreamItem(null)}
+        onView={openTransfer}
         onCopyLink={copyQuiet}
       />
 

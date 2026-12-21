@@ -269,8 +269,8 @@ export function FoundDownloadSheet({
         save.remember();
         // Close first: the sheet is a Modal (its own window), so a notice raised while it is still up is hidden under it.
         onClose();
-        if (queued) afterSheetCloses(() => showNotice({ message: queueCopy.added, actionLabel: foundTray.view, onAction: () => onView?.(res.id) }, 5000));
-        else afterSheetCloses(() => showNotice({ message: notices.browser.addedToTransfers, actionLabel: foundTray.view, onAction: () => onView?.(res.id) }, 5000));
+        if (queued) afterSheetCloses(() => showNotice({ message: queueCopy.added, onPress: onView ? () => onView(res.id) : undefined }, 3500));
+        else afterSheetCloses(() => showNotice({ message: notices.browser.addedToTransfers, onPress: onView ? () => onView(res.id) : undefined }, 3500));
         return;
       }
       if (res.code === 'DUPLICATE') {

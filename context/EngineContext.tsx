@@ -78,6 +78,8 @@ export interface EngineNotice {
   message: string;
   actionLabel?: string;
   onAction?: () => void;
+  /** When set without `actionLabel`, tapping the toast card runs this and dismisses the notice. */
+  onPress?: () => void;
   /**
    * Stays its whole time: a notice raised meanwhile waits until it ends instead of replacing it. For an Undo raised by
    * the person's own swipe, which another notice arriving a moment later (a batch ending) would otherwise swap away

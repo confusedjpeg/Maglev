@@ -47,12 +47,14 @@ interface Props {
   onClose: () => void;
   /** Called instead of onClose after a download started (or was a duplicate). Defaults to onClose. */
   onStarted?: () => void;
+  /** Opens the new download in Transfers when the added toast is tapped. */
+  onView?: (id: string) => void;
   /** Resolves true once the link is on the clipboard: the check shows only then. */
   onCopyLink: (url: string) => Promise<boolean>;
 }
 
 /** Pick a quality (and audio language) of an HLS or DASH stream, then Start. */
-export function StreamSheet({ item, pageTitle, userAgent = '', pageUrl = '', allowLan = false, onClose, onStarted, onCopyLink }: Props) {
+export function StreamSheet({ item, pageTitle, userAgent = '', pageUrl = '', allowLan = false, onClose, onStarted, onView, onCopyLink }: Props) {
   const { colors } = useTheme();
   const styles = useMemo(() => makeStyles(colors), [colors]);
   const { onMeteredNetwork } = useEngineState();
@@ -219,8 +221,8 @@ export function StreamSheet({ item, pageTitle, userAgent = '', pageUrl = '', all
         if (!queued) await settleMorph();
         if (mine !== token.current) return;
         (onStarted ?? onClose)();
-        if (queued) afterSheetCloses(() => showNotice({ message: queueCopy.added }, 3000));
-        else afterSheetCloses(() => showNotice({ message: notices.browser.addedToTransfers }, 3000));
+        if (queued) afterSheetCloses(() => showNotice({ message: queueCopy.added, onPress: onView ? () => onView(res.id) : undefined }, 3500));
+        else afterSheetCloses(() => showNotice({ message: notices.browser.addedToTransfers, onPress: onView ? () => onView(res.id) : undefined }, 3500));
         return;
       }
       if (res.code === 'DUPLICATE') {

@@ -5,6 +5,7 @@ import { ThemeColors, alpha, radius, spacing, touch, type } from '../../constant
 import { PixelIcon, PixelIconName } from '../PixelIcon';
 import { Button } from './Button';
 import { IconButton } from './IconButton';
+import { PressableScale } from './PressableScale';
 
 /** `neutral` is a solid card (surface + hairline border): for notices that float over content, such as a web page. */
 export type BannerTone = 'info' | 'warning' | 'danger' | 'success' | 'neutral';
@@ -34,6 +35,10 @@ export interface BannerProps {
    * on one row. No icon and no body, so it takes the least room over the list.
    */
   compact?: boolean;
+  /** In `compact` mode, when set without `actionLabel`, makes the whole toast tappable. */
+  onPress?: () => void;
+  /** In `compact` mode, sizes the card to hug its content as a centered pill. */
+  pill?: boolean;
   testID?: string;
 }
 
@@ -55,7 +60,7 @@ const ICONS: Record<BannerTone, PixelIconName> = {
   neutral: 'about',
 };
 
-export function Banner({ tone = 'info', title, body, actionLabel, onAction, onDismiss, extraAction, actionBeside, floating, compact, testID }: BannerProps) {
+export function Banner({ tone = 'info', title, body, actionLabel, onAction, onDismiss, extraAction, actionBeside, floating, compact, onPress, pill, testID }: BannerProps) {
   const { colors } = useTheme();
   const { fontScale } = useWindowDimensions();
   const styles = useMemo(() => makeStyles(colors), [colors]);
@@ -86,16 +91,19 @@ export function Banner({ tone = 'info', title, body, actionLabel, onAction, onDi
     // font puts it under the title at once (Android stores 1.3 as 1.2999999, so the test leaves room below 1.3).
     const stacked = hasAction && (fontScale >= 1.29 || stackedKey === textKey);
     const compactButton = hasAction ? <Button label={actionLabel!} onPress={onAction} variant="ghost" /> : null;
-    return (
-      <View
-        style={[styles.compact, surface, floating && tone !== 'neutral' ? styles.backing : null]}
-        testID={testID}
-        accessibilityRole={tone === 'danger' || tone === 'warning' ? 'alert' : undefined}
-        accessibilityLiveRegion={tone === 'danger' ? 'assertive' : 'polite'}
-      >
+    const tappable = !!onPress && !hasAction;
+    const compactStyle = [
+      styles.compact,
+      pill && styles.compactPill,
+      surface,
+      floating && tone !== 'neutral' ? styles.backing : null,
+      floating && tone !== 'neutral' && pill ? styles.compactPillRadius : null,
+    ];
+    const compactContent = (
+      <>
         <View style={styles.compactRow}>
           <Text
-            style={styles.compactTitle}
+            style={pill ? styles.compactTitlePill : styles.compactTitle}
             numberOfLines={hasAction ? undefined : 2}
             onTextLayout={hasAction && !stacked ? (e: TextLayoutEvent) => { if (e.nativeEvent.lines.length > INLINE_MAX_LINES) setStackedKey(textKey); } : undefined}
           >
@@ -105,6 +113,31 @@ export function Banner({ tone = 'info', title, body, actionLabel, onAction, onDi
           {onDismiss ? <IconButton icon="close" size={16} onPress={onDismiss} accessibilityLabel="Dismiss" /> : null}
         </View>
         {stacked ? <View style={styles.compactAction}>{compactButton}</View> : null}
+      </>
+    );
+    if (tappable) {
+      return (
+        <PressableScale
+          onPress={onPress}
+          style={compactStyle}
+          testID={testID}
+          accessibilityRole="button"
+          accessibilityLabel={title}
+          accessibilityHint="Tap to view, swipe to dismiss"
+          accessibilityLiveRegion={tone === 'danger' ? 'assertive' : 'polite'}
+        >
+          {compactContent}
+        </PressableScale>
+      );
+    }
+    return (
+      <View
+        style={compactStyle}
+        testID={testID}
+        accessibilityRole={tone === 'danger' || tone === 'warning' ? 'alert' : undefined}
+        accessibilityLiveRegion={tone === 'danger' ? 'assertive' : 'polite'}
+      >
+        {compactContent}
       </View>
     );
   }
@@ -167,7 +200,17 @@ const makeStyles = (c: ThemeColors) =>
       borderRadius: radius.md,
       borderWidth: 1,
     },
+    compactPill: {
+      alignSelf: 'center',
+      maxWidth: '75%',
+      minHeight: touch.min,
+      justifyContent: 'center',
+      paddingHorizontal: spacing.lg,
+      borderRadius: radius.pill,
+    },
+    compactPillRadius: { borderRadius: radius.pill },
     compactRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
     compactAction: { alignSelf: 'flex-start', marginLeft: -spacing.sm },
     compactTitle: { ...type.bodyStrong, fontSize: type.size.base, color: c.text, flex: 1 },
+    compactTitlePill: { ...type.bodyStrong, fontSize: type.size.base, color: c.text, flexShrink: 1 },
   });
