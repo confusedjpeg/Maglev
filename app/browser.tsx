@@ -1262,15 +1262,20 @@ function BrowserScreen({ inTab = false }: { inTab?: boolean }) {
         ),
       );
       haptic(result.failed.length === 0 ? 'commit' : 'fail');
+      const batchSuccess = result.failed.length === 0 && (result.added > 0 || result.duplicate > 0);
       showNotice(
         {
           message: notices.browser.batchDone(result.added, result.duplicate, result.failed.length, queued),
-          ...(result.failed.length > 0 ? { actionLabel: 'Retry', onAction: () => void runBatchFor(result.failed, queued) } : {}),
+          ...(result.failed.length > 0
+            ? { actionLabel: 'Retry', onAction: () => void runBatchFor(result.failed, queued) }
+            : batchSuccess
+              ? { onPress: () => router.push('/' as never) }
+              : {}),
         },
-        result.failed.length > 0 ? 8000 : 5000,
+        result.failed.length > 0 ? 8000 : batchSuccess ? 3500 : 5000,
       );
     },
-    [page?.url, page?.title, page?.userAgent, probeUrl, startDownload, showNotice],
+    [page?.url, page?.title, page?.userAgent, probeUrl, startDownload, showNotice, router],
   );
 
   const pickFile = (item: FoundItem) => {

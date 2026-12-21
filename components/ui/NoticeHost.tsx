@@ -148,5 +148,5 @@ const styles = StyleSheet.create({
   wrap: { position: 'absolute', left: spacing.lg, right: spacing.lg },
   wrapPill: { alignItems: 'center' },
   toast: { width: '100%' },
-  toastPill: { maxWidth: '100%' },
+  toastPill: { maxWidth: '75%' },
 });

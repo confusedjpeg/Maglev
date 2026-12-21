@@ -202,7 +202,7 @@ const makeStyles = (c: ThemeColors) =>
     },
     compactPill: {
       alignSelf: 'center',
-      maxWidth: '75%',
+      maxWidth: '100%',
       minHeight: touch.min,
       justifyContent: 'center',
       paddingHorizontal: spacing.lg,
