@@ -44,7 +44,7 @@ async function main() {
   console.log('Banner');
   const banner = read('components/ui/Banner.tsx');
   check('Banner accepts onPress and pill props', /onPress\?: \(\) => void;/.test(banner) && /pill\?: boolean;/.test(banner));
-  check('Banner pill hugs content with pill radius and no nested maxWidth 75%', /compactPill:[\s\S]*?alignSelf:\s*'center'[\s\S]*?borderRadius:\s*radius\.pill/.test(banner) && !/compactPill:\s*\{[^}]*maxWidth:\s*'75%'/.test(banner));
+  check('Banner pill hugs content with pill radius, explicit L/R padding, and no nested maxWidth 75%', /compactPill:[\s\S]*?alignSelf:\s*'center'[\s\S]*?paddingLeft:\s*spacing\.lg[\s\S]*?paddingRight:\s*spacing\.lg[\s\S]*?borderRadius:\s*radius\.pill/.test(banner) && !/compactPill:\s*\{[^}]*maxWidth:\s*'75%'/.test(banner) && !/compactPill:\s*\{[^}]*paddingHorizontal/.test(banner));
   check('Banner compact pill title does not force flex: 1', /compactTitlePill:[\s\S]*?color:\s*c\.text/.test(banner) && !/compactTitlePill:[^\n]*flex:\s*1\b/.test(banner));
   check('Banner wraps tappable compact toast in PressableScale with accessibility props', /<PressableScale[\s\S]*?accessibilityRole="button"[\s\S]*?accessibilityLabel=\{title\}[\s\S]*?accessibilityHint="Tap to view, swipe to dismiss"/.test(banner));
   check('Banner preserves neutral surface check', /tone === 'neutral' \? \{ backgroundColor: colors\.surface, borderColor: colors\.border \}/.test(banner));
@@ -54,6 +54,7 @@ async function main() {
   check('NoticeHost wires GestureDetector + usePanGesture + Animated.View', /GestureDetector/.test(host) && /usePanGesture\(/.test(host) && /<Animated\.View/.test(host));
   check('NoticeHost uses shouldDismissNoticeSwipe and respects reduce motion', /shouldDismissNoticeSwipe\(/.test(host) && /useMotion\(\)/.test(host) && /still\.value/.test(host));
   check('NoticeHost centers pill notices with box-none wrapper and owns maxWidth 75% on toastPill', /const pill = !!\(notice\.onPress && !notice\.actionLabel\);/.test(host) && /pointerEvents="box-none"/.test(host) && /wrapPill:\s*\{\s*alignItems:\s*'center'\s*\}/.test(host) && /toastPill:\s*\{\s*maxWidth:\s*'75%'\s*\}/.test(host) && /pill=\{pill\}/.test(host));
+  check('NoticeHost clears the Files button for pill notices on browser screens', /const FILES_BUTTON_CLEARANCE = touch\.min \+ spacing\.md;/.test(host) && /const onBrowser = screen === 'browser' \|\| segments\[1\] === 'browse';/.test(host) && /pill && onBrowser \? FILES_BUTTON_CLEARANCE : 0/.test(host));
   check('NoticeHost pill onPress dismisses before running notice.onPress', /const fn = notice\.onPress;\s*dismissNotice\(\);\s*fn\?\.\(\);/.test(host));
   check('NoticeHost preserves contract checks', /useEngineNotice/.test(host) && /<Banner/.test(host) && /dismissNotice/.test(host) && /actionLabel/.test(host) && /onAction/.test(host) && /useSafeAreaInsets/.test(host) && /tone="neutral"/.test(host) && !/tone="info"/.test(host));
 

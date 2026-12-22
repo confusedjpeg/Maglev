@@ -6,13 +6,16 @@ import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
 import Animated, { cancelAnimation, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 import { useEngineActions, useEngineNotice } from '../../context/EngineContext';
-import { spacing } from '../../constants/theme';
+import { spacing, touch } from '../../constants/theme';
 import { Banner } from './Banner';
 import { useMotion } from './useMotion';
 import { shouldDismissNoticeSwipe } from './noticeSwipe';
 
 /** Bottom of the tab bar (56) plus a gap. Matches where Transfers used to place its own notice. */
 const TAB_BAR_CLEARANCE = 56 + spacing.sm;
+
+/** Clears the floating Files button at the bottom of the browser page area. */
+const FILES_BUTTON_CLEARANCE = touch.min + spacing.md;
 
 /** Full-screen lists that have no tab bar under them: the notice sits at the bottom edge instead of floating over a row. */
 const NO_TAB_BAR_SCREENS = new Set(['browser-history', 'browser-bookmarks']);
@@ -31,7 +34,9 @@ export function NoticeHost() {
   const { notice } = useEngineNotice();
   const { dismissNotice } = useEngineActions();
   const insets = useSafeAreaInsets();
-  const screen = useSegments()[0];
+  const segments: readonly string[] = useSegments();
+  const screen = segments[0];
+  const onBrowser = screen === 'browser' || segments[1] === 'browse';
   const { disabled, fast, base, easing } = useMotion();
 
   const tx = useSharedValue(0);
@@ -111,8 +116,8 @@ export function NoticeHost() {
   }));
 
   if (!notice) return null;
-  const clearance = NO_TAB_BAR_SCREENS.has(screen) ? 0 : TAB_BAR_CLEARANCE;
   const pill = !!(notice.onPress && !notice.actionLabel);
+  const clearance = (NO_TAB_BAR_SCREENS.has(screen) ? 0 : TAB_BAR_CLEARANCE) + (pill && onBrowser ? FILES_BUTTON_CLEARANCE : 0);
   return (
     <View
       style={[styles.wrap, pill && styles.wrapPill, { bottom: insets.bottom + spacing.lg + clearance }]}
